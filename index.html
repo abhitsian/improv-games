@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎭 Improv Adventure — 100 Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fff6ea;
+    --card: #ffffff;
+    --ink: #2d2a3e;
+    --muted: #8b8699;
+    --shadow: 0 4px 14px rgba(80,60,120,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+    padding-bottom: 60px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+
+  /* ---- Header ---- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(180deg, #fff6ea 70%, rgba(255,246,234,0));
+    padding: 18px 0 14px;
+  }
+  h1 {
+    font-size: 1.7rem; font-weight: 700; text-align: center;
+    letter-spacing: -.5px;
+  }
+  .sub { text-align: center; color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
+  .progress-card {
+    background: var(--card); border-radius: 18px; padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .count { font-size: 1.5rem; font-weight: 700; }
+  .count span { color: var(--muted); font-size: 1rem; font-weight: 500; }
+  .pct { font-size: .9rem; color: var(--muted); font-weight: 600; }
+  .bar { height: 14px; background: #f0ebe2; border-radius: 99px; overflow: hidden; }
+  .bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #ffb347, #ff7eb3, #8b5cf6);
+    border-radius: 99px; transition: width .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .msg { text-align: center; font-size: .9rem; margin-top: 8px; min-height: 1.2em; font-weight: 500; }
+
+  .actions { display: flex; gap: 10px; margin-top: 12px; }
+  .btn {
+    flex: 1; border: none; border-radius: 14px; padding: 12px;
+    font-family: inherit; font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: transform .12s;
+  }
+  .btn:active { transform: scale(.95); }
+  .btn-surprise { background: #8b5cf6; color: #fff; }
+  .btn-reset { background: #fff; color: var(--muted); box-shadow: var(--shadow); }
+
+  /* ---- Category ---- */
+  .cat { margin-top: 22px; }
+  .cat-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 6px 10px;
+  }
+  .cat-emoji { font-size: 1.5rem; }
+  .cat-name { font-weight: 600; font-size: 1.1rem; flex: 1; }
+  .cat-count {
+    font-size: .85rem; font-weight: 600; color: #fff;
+    background: var(--muted); border-radius: 99px; padding: 3px 10px;
+  }
+
+  /* ---- Game card ---- */
+  .game {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card); border-radius: 14px;
+    padding: 13px 14px; margin-bottom: 8px;
+    box-shadow: var(--shadow); cursor: pointer;
+    border-left: 5px solid var(--c);
+    transition: transform .12s, opacity .25s, background .25s;
+    user-select: none;
+  }
+  .game:active { transform: scale(.985); }
+  .check {
+    flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+    border: 2.5px solid var(--c); display: grid; place-items: center;
+    transition: background .2s; font-size: 1rem;
+  }
+  .check::after { content: '✓'; color: #fff; opacity: 0; transform: scale(.4); transition: .2s; font-weight: 700; }
+  .num { flex-shrink: 0; font-size: .8rem; font-weight: 600; color: var(--muted); width: 26px; }
+  .text { flex: 1; font-size: .98rem; }
+
+  .game.done { opacity: .55; background: #f4fbf4; }
+  .game.done .check { background: #36c46b; border-color: #36c46b; }
+  .game.done .check::after { opacity: 1; transform: scale(1); }
+  .game.done .text { text-decoration: line-through; text-decoration-thickness: 2px; color: var(--muted); }
+
+  .game.flash { animation: flash 1.4s ease; }
+  @keyframes flash {
+    0%,100% { box-shadow: var(--shadow); }
+    25%,75% { box-shadow: 0 0 0 4px var(--c); transform: scale(1.03); }
+  }
+
+  .footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 30px; }
+
+  /* ---- Confetti ---- */
+  .confetti {
+    position: fixed; top: -30px; font-size: 1.4rem; z-index: 200;
+    pointer-events: none; animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(540deg); opacity: .9; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎭 Improv Adventure</h1>
+    <p class="sub">100 games to practice. Tap one when it's done!</p>
+    <div class="progress-card">
+      <div class="progress-top">
+        <div class="count"><b id="doneCount">0</b><span> / 100 done</span></div>
+        <div class="pct" id="pct">0%</div>
+      </div>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <div class="msg" id="msg">Let's go — pick your first game! 🌟</div>
+      <div class="actions">
+        <button class="btn btn-surprise" id="surpriseBtn">🎲 Surprise me!</button>
+        <button class="btn btn-reset" id="resetBtn">↺ Start over</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="list"></main>
+
+  <p class="footer">Tip: there are no wrong answers — the silliest one wins! 💛</p>
+</div>
+
+<script>
+const CATEGORIES = [
+  { emoji:"🪄", name:"Object & Pretend Play", color:"#8b5cf6", games:[
+    "Turn a spoon into 5 different things",
+    "Turn a cardboard box into a vehicle and \"drive\" it",
+    "Pick up an invisible object — make it obvious what it is",
+    "Turn a chair into a rocket ship and blast off",
+    "Hold a banana as a phone and take a \"call\"",
+    "Turn a blanket into 5 things (cape, tent, river, ghost…)",
+    "Unwrap a giant invisible present",
+    "Make a pencil \"magic\" — it can do anything you say",
+    "The floor is lava — cross the room",
+    "Turn a hairbrush into a microphone and perform",
+    "Carry something very heavy, then very light",
+    "Make a sock into a puppet with a personality",
+    "Open an invisible door — heavy, then squeaky, then locked",
+    "Eat an invisible food and react to the taste",
+    "Turn an everyday object into a \"secret gadget\" and explain it",
+  ]},
+  { emoji:"🎭", name:"Character & Voices", color:"#ec4899", games:[
+    "Talk like a robot for one minute",
+    "Speak like a tiny mouse, then a giant",
+    "Be a grumpy old wizard ordering breakfast",
+    "Be an excited puppy who can talk",
+    "Be a pirate captain giving orders",
+    "Be a royal king or queen for 2 minutes",
+    "Be a sleepy sloth trying to tell a story",
+    "Be a TV chef cooking a wild recipe",
+    "Be a robot whose battery is running low",
+    "Be an alien visiting Earth for the first time",
+    "Be a superhero introducing your powers",
+    "Be a shy character who slowly gets braver",
+    "Be a baby who just learned to talk",
+    "Be a wise old tree telling its life story",
+    "Switch between 3 characters in one short scene",
+  ]},
+  { emoji:"😀", name:"Emotion & Expression", color:"#f59e0b", games:[
+    "Say \"I found a cookie!\" in 6 different emotions",
+    "Show 5 feelings on your face in the mirror",
+    "Walk across the room as a sad person, then a joyful one",
+    "Pretend-cry, then laugh — switch fast",
+    "Be terrified of something tiny (a feather)",
+    "Be amazed by something boring (a sock)",
+    "Show \"surprise\" 4 different ways",
+    "Be nervous waiting in line, then relieved",
+    "Tell a happy story using an angry voice",
+    "Be excited, then bored, then excited again",
+    "React to \"good news\" and \"bad news\" with only your face",
+    "Be very proud of something silly you \"made\"",
+  ]},
+  { emoji:"📚", name:"Storytelling", color:"#3b82f6", games:[
+    "Tell a 1-minute story starting \"Once upon a time…\"",
+    "Tell a story where each sentence starts with the next letter",
+    "Make up a story about the last object you touched",
+    "Tell a story that includes a dragon, a sandwich, and a key",
+    "Tell the same story happy, then spooky",
+    "Tell a story backwards — ending first",
+    "Make up a bedtime story for a stuffed animal",
+    "Tell a story using only questions",
+    "Tell a story where the hero is a vegetable",
+    "Continue a fairy tale past \"happily ever after\"",
+    "Tell a story in 3 sentences: beginning, middle, end",
+    "Tell a \"true\" story that's completely made up",
+    "Narrate your morning like an epic adventure",
+    "Tell a story where everything goes wrong, then right",
+    "Make up a myth explaining why the sky is blue",
+  ]},
+  { emoji:"🤸", name:"Physical & Mime", color:"#10b981", games:[
+    "Mime brushing your teeth in great detail",
+    "Mime walking against a strong wind",
+    "Mime climbing a very tall ladder",
+    "Mime being stuck in an invisible box",
+    "Mime fishing — and catching something huge",
+    "Mime tug-of-war against an invisible giant",
+    "Mime flying a kite that pulls you away",
+    "Mime being a melting ice cream",
+    "Mime making and eating a giant sandwich",
+    "Mime walking on the moon in slow motion",
+    "Do a slow-motion superhero landing",
+    "Mime an everyday activity clearly enough to be guessed",
+  ]},
+  { emoji:"⚡", name:"Quick-Thinking & Word Games", color:"#ef4444", games:[
+    "Name 5 things in a category in 5 seconds",
+    "Word chain — connect word to word for one minute",
+    "Invent a brand-new word and define it",
+    "Finish a story sentence as fast as you can",
+    "Answer 10 silly questions with no pausing",
+    "Say the opposite of every word you think of",
+    "Rhyme with a word until you run out",
+    "Make up a jingle for a pretend product",
+    "Be a 1-minute \"expert\" on a made-up topic",
+    "Give 3 reasons a banana would make a great pet",
+    "Invent a new holiday and explain how to celebrate it",
+    "Say a sentence, then \"translate\" it into gibberish",
+    "Ask \"why?\" 5 times in a row about anything",
+  ]},
+  { emoji:"🌟", name:"Performance & Confidence", color:"#14b8a6", games:[
+    "Take a big dramatic bow",
+    "Give a \"thank you\" award-acceptance speech",
+    "Make up a song on the spot",
+    "Be a weather reporter for imaginary weather",
+    "Host your own pretend TV show for one minute",
+    "Enter a room like a famous celebrity",
+    "Do a dramatic movie-trailer voice",
+    "Strike 5 different hero poses",
+  ]},
+  { emoji:"👥", name:"Scene Games — With a Partner", color:"#6366f1", games:[
+    "Yes, And — build a story; every line starts with \"Yes, and…\"",
+    "One-Word Story — tell a story one word at a time",
+    "Freeze — strike a pose, partner starts a new scene from it",
+    "What Are You Doing? — mime one thing, say a different thing",
+    "Expert Interview — one reporter, one made-up expert",
+    "Emotion Party — secret emotions inside a normal scene",
+    "Gibberish Translator — one speaks gibberish, one translates",
+    "Two-Line Scene — one line each, make it a whole story",
+    "Add-a-Prop — keep adding invisible objects to a scene",
+    "Genre Swap — act a scene, then redo it in a new genre",
+  ]},
+];
+
+const KEY = 'improv-adventure-progress';
+let done = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+
+const list = document.getElementById('list');
+let id = 0;
+CATEGORIES.forEach((cat, ci) => {
+  const sec = document.createElement('section');
+  sec.className = 'cat';
+  sec.innerHTML = `<div class="cat-head">
+      <span class="cat-emoji">${cat.emoji}</span>
+      <span class="cat-name">${cat.name}</span>
+      <span class="cat-count" data-cat="${ci}" style="background:${cat.color}"></span>
+    </div>`;
+  cat.games.forEach(text => {
+    id++;
+    const g = document.createElement('div');
+    g.className = 'game';
+    g.dataset.id = id;
+    g.style.setProperty('--c', cat.color);
+    g.innerHTML = `<div class="check"></div>
+      <div class="num">${id}</div>
+      <div class="text">${text}</div>`;
+    g.addEventListener('click', () => toggle(id, g));
+    sec.appendChild(g);
+  });
+  list.appendChild(sec);
+});
+
+function save() { localStorage.setItem(KEY, JSON.stringify([...done])); }
+
+function toggle(gid, el) {
+  if (done.has(gid)) { done.delete(gid); }
+  else { done.add(gid); el.classList.add('done'); confetti(); }
+  el.classList.toggle('done', done.has(gid));
+  save();
+  render();
+}
+
+const MILESTONES = {
+  1:"Great start! Keep going! 🎉",
+  10:"10 done — you're a natural! ⭐",
+  25:"A quarter of the way! 🚀",
+  50:"HALFWAY! You're amazing! 🏆",
+  75:"75 done — almost a master! 🌈",
+  99:"Just ONE more to go!! 🤩",
+  100:"🎊 ALL 100 DONE! You're an IMPROV STAR! 🎊",
+};
+
+function render() {
+  const n = done.size;
+  document.getElementById('doneCount').textContent = n;
+  document.getElementById('pct').textContent = Math.round(n) + '%';
+  document.getElementById('barFill').style.width = n + '%';
+  const msg = document.getElementById('msg');
+  if (MILESTONES[n]) msg.textContent = MILESTONES[n];
+  else if (n === 0) msg.textContent = "Let's go — pick your first game! 🌟";
+  else msg.textContent = `${100 - n} games left — you've got this! 💪`;
+
+  // per-category counts
+  let start = 0;
+  CATEGORIES.forEach((cat, ci) => {
+    let c = 0;
+    for (let i = start + 1; i <= start + cat.games.length; i++) if (done.has(i)) c++;
+    document.querySelector(`[data-cat="${ci}"]`).textContent = `${c}/${cat.games.length}`;
+    start += cat.games.length;
+  });
+}
+
+document.querySelectorAll('.game').forEach(g => {
+  if (done.has(+g.dataset.id)) g.classList.add('done');
+});
+
+document.getElementById('surpriseBtn').addEventListener('click', () => {
+  const left = [];
+  document.querySelectorAll('.game').forEach(g => {
+    if (!done.has(+g.dataset.id)) left.push(g);
+  });
+  if (!left.length) { confetti(); return; }
+  const pick = left[Math.floor(Math.random() * left.length)];
+  pick.scrollIntoView({ behavior:'smooth', block:'center' });
+  pick.classList.remove('flash');
+  void pick.offsetWidth;
+  pick.classList.add('flash');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Clear all progress and start fresh?')) return;
+  done.clear(); save();
+  document.querySelectorAll('.game').forEach(g => g.classList.remove('done'));
+  render();
+});
+
+function confetti() {
+  const emojis = ['🎉','⭐','🎈','🌟','✨','🎊','💛','🪄'];
+  for (let i = 0; i < 14; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    c.style.left = Math.random()*100 + 'vw';
+    c.style.animationDuration = (1.6 + Math.random()*1.4) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3200);
+  }
+}
+
+render();
+</script>
+</body>
+</html>
